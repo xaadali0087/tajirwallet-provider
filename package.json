@@ -7,13 +7,13 @@
     "Ethereum",
     "Provider"
   ],
-  "homepage": "https://github.com/tajirwallet/provider#readme",
+  "homepage": "https://github.com/xaadali0087/tajirwallet-provider#readme",
   "bugs": {
-    "url": "https://github.com/tajirwallet/provider/issues"
+    "url": "https://github.com/xaadali0087/tajirwallet-provider/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/tajirwallet/provider.git"
+    "url": "https://github.com/xaadali0087/tajirwallet-provider.git"
   },
   "license": "MIT",
   "author": "TajirWallet",
