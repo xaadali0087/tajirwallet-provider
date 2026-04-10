@@ -72,7 +72,7 @@ function createErrorMiddleware(
       if (!error) {
         return done();
       }
-      log.warn(`MetaMask - RPC Error: ${error.message}`, error);
+      log.warn(`TajirWallet - RPC Error: ${error.message}`, error);
       return done();
     });
   };

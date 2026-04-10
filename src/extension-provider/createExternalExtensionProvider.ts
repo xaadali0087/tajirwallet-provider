@@ -5,7 +5,7 @@ import { pipeline } from 'readable-stream';
 import type { Runtime } from 'webextension-polyfill';
 
 import config from './external-extension-config.json';
-import { MetaMaskInpageProviderStreamName } from '../MetaMaskInpageProvider';
+import { TajirWalletInpageProviderStreamName } from '../TajirWalletInpageProvider';
 import { StreamProvider } from '../StreamProvider';
 import { getDefaultExternalMiddleware } from '../utils';
 
@@ -30,7 +30,7 @@ export function createExternalExtensionProvider(
     const metamaskPort = chrome.runtime.connect(extensionId) as Runtime.Port;
 
     const pluginStream = new PortStream(metamaskPort);
-    const streamName = MetaMaskInpageProviderStreamName;
+    const streamName = TajirWalletInpageProviderStreamName;
     const mux = new ObjectMultiplex();
     pipeline(pluginStream, mux, pluginStream, (error: Error | null) => {
       let warningMsg = `Lost connection to "${streamName}".`;
@@ -50,7 +50,7 @@ export function createExternalExtensionProvider(
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
     provider.initialize();
   } catch (error) {
-    console.dir(`MetaMask connect error.`, error);
+    console.dir(`TajirWallet connect error.`, error);
     throw error;
   }
   return provider;

@@ -28,7 +28,9 @@ import {
 import {
   MetaMaskInpageProvider,
   MetaMaskInpageProviderStreamName,
-} from './MetaMaskInpageProvider';
+  TajirWalletInpageProvider,
+  TajirWalletInpageProviderStreamName,
+} from './TajirWalletInpageProvider';
 import { shimWeb3 } from './shimWeb3';
 import { StreamProvider } from './StreamProvider';
 import type { ConsoleLike } from './utils';
@@ -52,6 +54,8 @@ export {
   initializeProvider,
   MetaMaskInpageProviderStreamName,
   MetaMaskInpageProvider,
+  TajirWalletInpageProviderStreamName,
+  TajirWalletInpageProvider,
   setGlobalProvider,
   shimWeb3,
   StreamProvider,

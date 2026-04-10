@@ -5,9 +5,9 @@ import { pipeline } from 'readable-stream';
 
 import messages from './messages';
 import {
-  MetaMaskInpageProviderStreamName,
-  MetaMaskInpageProvider,
-} from './MetaMaskInpageProvider';
+  TajirWalletInpageProviderStreamName,
+  TajirWalletInpageProvider,
+} from './TajirWalletInpageProvider';
 import { MockConnectionStream } from '../test/mocks/MockConnectionStream';
 
 /**
@@ -16,7 +16,7 @@ import { MockConnectionStream } from '../test/mocks/MockConnectionStream';
  */
 type InitializedProviderDetails = {
   /** The initialized provider, created using a mocked connection stream. */
-  provider: MetaMaskInpageProvider;
+  provider: TajirWalletInpageProvider;
   /** The mock connection stream used to create the provider. */
   connectionStream: MockConnectionStream;
   /**
@@ -27,9 +27,9 @@ type InitializedProviderDetails = {
 };
 
 /**
- * For legacy purposes, MetaMaskInpageProvider retrieves state from the wallet
+ * For legacy purposes, TajirWalletInpageProvider retrieves state from the wallet
  * in its constructor. This operation is asynchronous, and initiated via
- * {@link MetaMaskInpageProvider._initializeStateAsync}. This helper function
+ * {@link TajirWalletInpageProvider._initializeStateAsync}. This helper function
  * returns a provider initialized with the specified values.
  *
  * The mock connection stream used to create the provider is also returned.
@@ -40,7 +40,7 @@ type InitializedProviderDetails = {
  *
  * @param options - Options bag.
  * @param options.initialState - The initial provider state returned on
- * initialization.  See {@link MetaMaskInpageProvider._initializeState}.
+ * initialization.  See {@link TajirWalletInpageProvider._initializeState}.
  * @param options.onMethodCalled - A set of configuration objects for adding
  * method-specific callbacks.
  * @returns The initialized provider, its stream, and an "onWrite" stub that
@@ -56,7 +56,7 @@ async function getInitializedProvider({
   onMethodCalled = [],
 }: {
   initialState?: Partial<
-    Parameters<MetaMaskInpageProvider['_initializeState']>[0]
+    Parameters<TajirWalletInpageProvider['_initializeState']>[0]
   >;
   onMethodCalled?: {
     substream: string;
@@ -67,14 +67,14 @@ async function getInitializedProvider({
   const onWrite = jest.fn();
   const connectionStream = new MockConnectionStream((name, data) => {
     if (
-      name === MetaMaskInpageProviderStreamName &&
+      name === TajirWalletInpageProviderStreamName &&
       data.method === 'metamask_getProviderState'
     ) {
       // Wrap in `setTimeout` to ensure a reply is received by the provider
       // after the provider has processed the request, to ensure that the
       // provider recognizes the id.
       setTimeout(() =>
-        connectionStream.reply(MetaMaskInpageProviderStreamName, {
+        connectionStream.reply(TajirWalletInpageProviderStreamName, {
           id: onWrite.mock.calls[0][1].id,
           jsonrpc: '2.0',
           result: {
@@ -100,8 +100,8 @@ async function getInitializedProvider({
   pipeline(connectionStream, mux, connectionStream, (error: Error | null) => {
     console.error(error);
   });
-  const provider = new MetaMaskInpageProvider(
-    mux.createStream(MetaMaskInpageProviderStreamName),
+  const provider = new TajirWalletInpageProvider(
+    mux.createStream(TajirWalletInpageProviderStreamName),
   );
   await new Promise<void>((resolve: () => void) => {
     provider.on('_initialized', resolve);
@@ -110,18 +110,18 @@ async function getInitializedProvider({
   return { provider, connectionStream, onWrite };
 }
 
-describe('MetaMaskInpageProvider: RPC', () => {
+describe('TajirWalletInpageProvider: RPC', () => {
   const MOCK_ERROR_MESSAGE = 'Did you specify a mock return value?';
 
   /**
-   * Creates a new MetaMaskInpageProvider instance, with a mocked connection
+   * Creates a new TajirWalletInpageProvider instance, with a mocked connection
    * stream.
    *
-   * @returns The new MetaMaskInpageProvider instance.
+   * @returns The new TajirWalletInpageProvider instance.
    */
   function initializeProvider() {
     const mockStream = new MockConnectionStream();
-    const provider: any | MetaMaskInpageProvider = new MetaMaskInpageProvider(
+    const provider: any | TajirWalletInpageProvider = new TajirWalletInpageProvider(
       mockStream,
     );
     provider.mockStream = mockStream;
@@ -132,7 +132,7 @@ describe('MetaMaskInpageProvider: RPC', () => {
   // mocking the underlying stream, and testing the basic functionality of
   // .reqest, .sendAsync, and .send
   describe('integration', () => {
-    let provider: any | MetaMaskInpageProvider;
+    let provider: any | TajirWalletInpageProvider;
     const mockRpcEngineResponse = jest
       .fn()
       .mockReturnValue([new Error(MOCK_ERROR_MESSAGE), undefined]);
@@ -448,7 +448,7 @@ describe('MetaMaskInpageProvider: RPC', () => {
 
   // this also tests sendAsync, it being effectively an alias for this method
   describe('._rpcRequest', () => {
-    let provider: any | MetaMaskInpageProvider;
+    let provider: any | TajirWalletInpageProvider;
     const mockRpcEngineResponse = jest
       .fn()
       .mockReturnValue([new Error(MOCK_ERROR_MESSAGE), undefined]);
@@ -565,7 +565,7 @@ describe('MetaMaskInpageProvider: RPC', () => {
   });
 
   describe('.send', () => {
-    let provider: any | MetaMaskInpageProvider;
+    let provider: any | TajirWalletInpageProvider;
     const mockRpcRequestResponse = jest
       .fn()
       .mockReturnValue([new Error(MOCK_ERROR_MESSAGE), undefined]);
@@ -753,7 +753,7 @@ describe('MetaMaskInpageProvider: RPC', () => {
           resolve(undefined);
         });
 
-        connectionStream.notify(MetaMaskInpageProviderStreamName, {
+        connectionStream.notify(TajirWalletInpageProviderStreamName, {
           jsonrpc: '2.0',
           method: 'metamask_chainChanged',
           params: { chainId: '0x1', networkVersion: '1' },
@@ -770,7 +770,7 @@ describe('MetaMaskInpageProvider: RPC', () => {
           resolve(undefined);
         });
 
-        connectionStream.notify(MetaMaskInpageProviderStreamName, {
+        connectionStream.notify(TajirWalletInpageProviderStreamName, {
           jsonrpc: '2.0',
           method: 'metamask_chainChanged',
           params: { chainId: '0x1', networkVersion: '1' },
@@ -794,7 +794,7 @@ describe('MetaMaskInpageProvider: RPC', () => {
           resolve();
         });
 
-        connectionStream.notify(MetaMaskInpageProviderStreamName, {
+        connectionStream.notify(TajirWalletInpageProviderStreamName, {
           jsonrpc: '2.0',
           method: 'metamask_chainChanged',
           params: { chainId: '0x1', networkVersion: '1', isConnected: false },
@@ -820,7 +820,7 @@ describe('MetaMaskInpageProvider: RPC', () => {
           resolve();
         });
 
-        connectionStream.notify(MetaMaskInpageProviderStreamName, {
+        connectionStream.notify(TajirWalletInpageProviderStreamName, {
           jsonrpc: '2.0',
           method: 'metamask_chainChanged',
           params: { chainId: '0x2', networkVersion: '2', isConnected: false },
@@ -842,7 +842,7 @@ describe('MetaMaskInpageProvider: RPC', () => {
           resolve();
         });
 
-        connectionStream.notify(MetaMaskInpageProviderStreamName, {
+        connectionStream.notify(TajirWalletInpageProviderStreamName, {
           jsonrpc: '2.0',
           method: 'metamask_chainChanged',
           params: { chainId: '0x2', networkVersion: '2', isConnected: true },
@@ -873,7 +873,7 @@ describe('MetaMaskInpageProvider: RPC', () => {
           resolve();
         });
 
-        connectionStream.notify(MetaMaskInpageProviderStreamName, {
+        connectionStream.notify(TajirWalletInpageProviderStreamName, {
           jsonrpc: '2.0',
           method: 'metamask_chainChanged',
           params: {
@@ -898,7 +898,7 @@ describe('MetaMaskInpageProvider: RPC', () => {
           resolve();
         });
 
-        connectionStream.notify(MetaMaskInpageProviderStreamName, {
+        connectionStream.notify(TajirWalletInpageProviderStreamName, {
           jsonrpc: '2.0',
           method: 'metamask_chainChanged',
           params: { chainId: '0x0', networkVersion: '1', isConnected: true },
@@ -1037,11 +1037,11 @@ describe('MetaMaskInpageProvider: RPC', () => {
   });
 });
 
-describe('MetaMaskInpageProvider: Miscellanea', () => {
+describe('TajirWalletInpageProvider: Miscellanea', () => {
   describe('constructor', () => {
     it('succeeds if stream is provided', () => {
       expect(
-        () => new MetaMaskInpageProvider(new MockConnectionStream()),
+        () => new TajirWalletInpageProvider(new MockConnectionStream()),
       ).not.toThrow();
     });
 
@@ -1050,21 +1050,21 @@ describe('MetaMaskInpageProvider: Miscellanea', () => {
 
       expect(
         () =>
-          new MetaMaskInpageProvider(stream, {
+          new TajirWalletInpageProvider(stream, {
             maxEventListeners: 10,
           }),
       ).not.toThrow();
 
       expect(
         () =>
-          new MetaMaskInpageProvider(stream, {
+          new TajirWalletInpageProvider(stream, {
             shouldSendMetadata: false,
           }),
       ).not.toThrow();
 
       expect(
         () =>
-          new MetaMaskInpageProvider(stream, {
+          new TajirWalletInpageProvider(stream, {
             maxEventListeners: 10,
             shouldSendMetadata: false,
           }),
@@ -1072,15 +1072,15 @@ describe('MetaMaskInpageProvider: Miscellanea', () => {
     });
 
     it('throws if no or invalid stream is provided', () => {
-      expect(() => new MetaMaskInpageProvider(undefined as any)).toThrow(
+      expect(() => new TajirWalletInpageProvider(undefined as any)).toThrow(
         messages.errors.invalidDuplexStream(),
       );
 
-      expect(() => new MetaMaskInpageProvider('foo' as any)).toThrow(
+      expect(() => new TajirWalletInpageProvider('foo' as any)).toThrow(
         messages.errors.invalidDuplexStream(),
       );
 
-      expect(() => new MetaMaskInpageProvider({} as any)).toThrow(
+      expect(() => new TajirWalletInpageProvider({} as any)).toThrow(
         messages.errors.invalidDuplexStream(),
       );
     });
@@ -1098,7 +1098,7 @@ describe('MetaMaskInpageProvider: Miscellanea', () => {
 
       expect(
         () =>
-          new MetaMaskInpageProvider(stream, {
+          new TajirWalletInpageProvider(stream, {
             logger: customLogger,
           }),
       ).not.toThrow();
@@ -1107,7 +1107,7 @@ describe('MetaMaskInpageProvider: Miscellanea', () => {
     it('gets initial state', async () => {
       // This will be called via the constructor
       const requestMock = jest
-        .spyOn(MetaMaskInpageProvider.prototype, 'request')
+        .spyOn(TajirWalletInpageProvider.prototype, 'request')
         .mockImplementationOnce(async () => {
           return {
             accounts: ['0xabc'],
@@ -1118,7 +1118,7 @@ describe('MetaMaskInpageProvider: Miscellanea', () => {
         });
 
       const mockStream = new MockConnectionStream();
-      const inpageProvider = new MetaMaskInpageProvider(mockStream);
+      const inpageProvider = new TajirWalletInpageProvider(mockStream);
 
       await new Promise<void>((resolve) => setTimeout(() => resolve(), 1));
       expect(requestMock).toHaveBeenCalledTimes(1);
@@ -1131,7 +1131,7 @@ describe('MetaMaskInpageProvider: Miscellanea', () => {
 
   describe('isConnected', () => {
     it('returns isConnected state', () => {
-      const provider: any = new MetaMaskInpageProvider(
+      const provider: any = new TajirWalletInpageProvider(
         new MockConnectionStream(),
       );
       provider.autoRefreshOnNetworkChange = false;
@@ -1157,7 +1157,7 @@ describe('MetaMaskInpageProvider: Miscellanea', () => {
   });
 
   describe('chainId', () => {
-    let provider: any | MetaMaskInpageProvider;
+    let provider: any | TajirWalletInpageProvider;
 
     beforeEach(async () => {
       provider = (
@@ -1178,7 +1178,7 @@ describe('MetaMaskInpageProvider: Miscellanea', () => {
   });
 
   describe('networkVersion', () => {
-    let provider: any | MetaMaskInpageProvider;
+    let provider: any | TajirWalletInpageProvider;
 
     beforeEach(async () => {
       provider = (
@@ -1199,7 +1199,7 @@ describe('MetaMaskInpageProvider: Miscellanea', () => {
   });
 
   describe('selectedAddress', () => {
-    let provider: any | MetaMaskInpageProvider;
+    let provider: any | TajirWalletInpageProvider;
 
     beforeEach(async () => {
       provider = (
@@ -1220,7 +1220,7 @@ describe('MetaMaskInpageProvider: Miscellanea', () => {
   });
 
   describe('_getExperimentalApi', () => {
-    let provider: any | MetaMaskInpageProvider;
+    let provider: any | TajirWalletInpageProvider;
 
     beforeEach(async () => {
       provider = (
@@ -1237,6 +1237,10 @@ describe('MetaMaskInpageProvider: Miscellanea', () => {
         const isUnlocked = await provider._getExperimentalApi().isUnlocked();
         expect(isUnlocked).toBe(!provider._state.isPermanentlyDisconnected);
       });
+    });
+
+    it('exposes _tajirwallet and keeps _metamask as the same experimental API', () => {
+      expect(provider._tajirwallet).toBe(provider._metamask);
     });
   });
 });

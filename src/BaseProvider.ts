@@ -88,7 +88,7 @@ export abstract class BaseProvider extends SafeEventEmitter {
 
   /**
    * The user's currently selected Ethereum address.
-   * If null, MetaMask is either locked or the user has not permitted any
+   * If null, TajirWallet is either locked or the user has not permitted any
    * addresses to be viewed.
    */
   #selectedAddress: string | null;
@@ -310,7 +310,7 @@ export abstract class BaseProvider extends SafeEventEmitter {
    * @param networkInfo - The options object.
    * @param networkInfo.chainId - The ID of the newly connected chain.
    * @param networkInfo.isConnected - Whether the network is available.
-   * @fires MetaMaskInpageProvider#connect
+   * @fires TajirWalletInpageProvider#connect
    */
   protected _handleConnect({
     chainId,
@@ -422,7 +422,7 @@ export abstract class BaseProvider extends SafeEventEmitter {
 
     if (!Array.isArray(accounts)) {
       this._log.error(
-        'MetaMask: Received invalid accounts parameter. Please report this bug.',
+        'TajirWallet: Received invalid accounts parameter. Please report this bug.',
         accounts,
       );
       _accounts = [];
@@ -431,7 +431,7 @@ export abstract class BaseProvider extends SafeEventEmitter {
     for (const account of accounts) {
       if (typeof account !== 'string') {
         this._log.error(
-          'MetaMask: Received non-string account. Please report this bug.',
+          'TajirWallet: Received non-string account. Please report this bug.',
           accounts,
         );
         _accounts = [];
@@ -445,7 +445,7 @@ export abstract class BaseProvider extends SafeEventEmitter {
       // returns
       if (isEthAccounts && this._state.accounts !== null) {
         this._log.error(
-          `MetaMask: 'eth_accounts' unexpectedly updated accounts. Please report this bug.`,
+          `TajirWallet: 'eth_accounts' unexpectedly updated accounts. Please report this bug.`,
           _accounts,
         );
       }

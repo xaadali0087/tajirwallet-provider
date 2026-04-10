@@ -8,7 +8,7 @@ import { EventEmitter } from 'events';
 
 /**
  * A mock WebExtension Port for multiplexed JSON-RPC messages, used to
- * represent the connection between an extension and the MetaMask browser
+ * represent the connection between an extension and the TajirWallet browser
  * extension.
  *
  * @see {@link https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/runtime/Port})

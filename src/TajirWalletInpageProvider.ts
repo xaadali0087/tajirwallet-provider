@@ -24,12 +24,15 @@ export type SendSyncJsonRpcRequest = {
 
 type WarningEventName = keyof SentWarningsState['events'];
 
-export type MetaMaskInpageProviderOptions = {
+export type TajirWalletInpageProviderOptions = {
   /**
    * Whether the provider should send page metadata.
    */
   shouldSendMetadata?: boolean;
 } & Partial<Omit<StreamProviderOptions, 'rpcMiddleware'>>;
+
+/** @deprecated Use {@link TajirWalletInpageProviderOptions}. */
+export type MetaMaskInpageProviderOptions = TajirWalletInpageProviderOptions;
 
 type SentWarningsState = {
   // methods
@@ -46,11 +49,17 @@ type SentWarningsState = {
 };
 
 /**
- * The name of the stream consumed by {@link MetaMaskInpageProvider}.
+ * Multiplex substream name (unchanged so the extension and inpage stay compatible).
+ *
+ * The name of the stream consumed by {@link TajirWalletInpageProvider}.
  */
-export const MetaMaskInpageProviderStreamName = 'metamask-provider';
+export const TajirWalletInpageProviderStreamName = 'metamask-provider';
 
-export class MetaMaskInpageProvider extends AbstractStreamProvider {
+/** @deprecated Use {@link TajirWalletInpageProviderStreamName}. */
+export const MetaMaskInpageProviderStreamName =
+  TajirWalletInpageProviderStreamName;
+
+export class TajirWalletInpageProvider extends AbstractStreamProvider {
   protected _sentWarnings: SentWarningsState = {
     // methods
     enable: false,
@@ -66,11 +75,23 @@ export class MetaMaskInpageProvider extends AbstractStreamProvider {
   };
 
   /**
-   * Experimental methods can be found here.
+   * Experimental methods (`isUnlocked`, `requestBatch`, …).
    */
-  public readonly _metamask: ReturnType<
-    MetaMaskInpageProvider['_getExperimentalApi']
+  public readonly _tajirwallet: ReturnType<
+    TajirWalletInpageProvider['_getExperimentalApi']
   >;
+
+  /**
+   * Alias for {@link TajirWalletInpageProvider._tajirwallet}. Prefer `_tajirwallet`;
+   * this exists so older code using `ethereum._metamask` keeps working.
+   *
+   * @deprecated Use `_tajirwallet`.
+   */
+  public get _metamask(): ReturnType<
+    TajirWalletInpageProvider['_getExperimentalApi']
+  > {
+    return this._tajirwallet;
+  }
 
   #networkVersion: string | null;
 
@@ -80,7 +101,7 @@ export class MetaMaskInpageProvider extends AbstractStreamProvider {
   public readonly isTajirWallet: true;
 
   /**
-   * Creates a new `MetaMaskInpageProvider`.
+   * Creates a new `TajirWalletInpageProvider`.
    *
    * @param connectionStream - A Node.js duplex stream.
    * @param options - An options bag.
@@ -96,7 +117,7 @@ export class MetaMaskInpageProvider extends AbstractStreamProvider {
       logger = console,
       maxEventListeners = 100,
       shouldSendMetadata,
-    }: MetaMaskInpageProviderOptions = {},
+    }: TajirWalletInpageProviderOptions = {},
   ) {
     super(connectionStream, {
       logger,
@@ -119,7 +140,7 @@ export class MetaMaskInpageProvider extends AbstractStreamProvider {
     this.sendAsync = this.sendAsync.bind(this);
     this._warnOfDeprecation = this._warnOfDeprecation.bind(this);
 
-    this._metamask = this._getExperimentalApi();
+    this._tajirwallet = this._getExperimentalApi();
 
     // handle JSON-RPC notifications
     this._jsonRpcConnection.events.on('notification', (payload) => {
@@ -396,18 +417,18 @@ export class MetaMaskInpageProvider extends AbstractStreamProvider {
   /**
    * Constructor helper.
    *
-   * Gets the experimental _metamask API as Proxy, so that we can warn consumers
-   * about its experimental nature.
+   * Gets the experimental API as a Proxy so we can warn consumers about its
+   * experimental nature.
    *
-   * @returns The experimental _metamask API.
+   * @returns The experimental API object (exposed as `_tajirwallet`, with `_metamask` alias).
    */
   protected _getExperimentalApi() {
     return new Proxy(
       {
         /**
-         * Determines if MetaMask is unlocked by the user.
+         * Determines if TajirWallet is unlocked by the user.
          *
-         * @returns Promise resolving to true if MetaMask is currently unlocked.
+         * @returns Promise resolving to true if TajirWallet is currently unlocked.
          */
         isUnlocked: async () => !this._state.isPermanentlyDisconnected,
 
@@ -450,7 +471,7 @@ export class MetaMaskInpageProvider extends AbstractStreamProvider {
    * Child classes that use the `networkVersion` for other purposes must implement
    * additional handling therefore.
    *
-   * @fires MetamaskInpageProvider#networkChanged
+   * @fires TajirWalletInpageProvider#networkChanged
    * @param networkInfo - An object with network info.
    * @param networkInfo.chainId - The latest chain ID.
    * @param networkInfo.networkVersion - The latest network ID.
@@ -470,7 +491,7 @@ export class MetaMaskInpageProvider extends AbstractStreamProvider {
     // The wallet will send a value of `loading` for `networkVersion` when it intends
     // to communicate that this value cannot be resolved and should be intepreted as null.
     // The wallet cannot directly send a null value for `networkVersion` because this
-    // would be a breaking change for existing dapps that use their own embedded MetaMask provider
+    // would be a breaking change for existing dapps that use their own embedded provider
     // that expect this value to always be a integer string or the value 'loading'.
 
     const targetNetworkVersion =
@@ -484,3 +505,6 @@ export class MetaMaskInpageProvider extends AbstractStreamProvider {
     }
   }
 }
+
+/** @deprecated Use {@link TajirWalletInpageProvider}. */
+export { TajirWalletInpageProvider as MetaMaskInpageProvider };

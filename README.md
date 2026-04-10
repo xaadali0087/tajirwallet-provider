@@ -1,27 +1,21 @@
-# MetaMask Providers
+# TajirWallet provider
 
-The Ethereum provider object injected by MetaMask into various environments.
-Contains a lot of implementation details specific to MetaMask, and is probably
-not suitable for out-of-the-box use with other wallets.
+Ethereum provider used by TajirWallet in web pages (`window.ethereum`). This package is based on the stream-connected inpage provider pattern; it keeps compatible `metamask_*` RPC and stream names so the extension and inpage script stay in sync.
 
-The `BaseProvider` implements the Ethereum JavaScript provider specification ([EIP-1193]), but must be modified by a sub-class in order to function.
-`StreamProvider` is such a sub-class, which synchronizes its state and marshals JSON-RPC messages via a duplex stream.
-`MetamaskInpageProvider` further extends `StreamProvider` to support legacy provider interfaces in addition to [EIP-1193], and is used to instantiate the object injected by MetaMask into web pages as `window.ethereum`.
+The `BaseProvider` implements [EIP-1193]. `StreamProvider` adds stream-based JSON-RPC. The inpage implementation is **`TajirWalletInpageProvider`** (DevTools shows `Proxy(TajirWalletInpageProvider)`). The package still exports `MetaMaskInpageProvider` as a deprecated alias for the same class. The injected `window.ethereum` exposes `isTajirWallet: true`, `_tajirwallet` for the experimental API, and a `_metamask` getter that returns the same object for older snippets.
 
 ## Usage
 
 ```javascript
-import { initializeProvider } from '@metamask/providers';
+import { initializeProvider } from '@tajirwallet/provider';
 
-// Create a stream to a remote provider:
-const metamaskStream = new LocalMessageDuplexStream({
+const walletStream = new LocalMessageDuplexStream({
   name: 'inpage',
   target: 'contentscript',
 });
 
-// this will initialize the provider and set it as window.ethereum
 initializeProvider({
-  connectionStream: metamaskStream,
+  connectionStream: walletStream,
 });
 
 const { ethereum } = window;
@@ -29,44 +23,27 @@ const { ethereum } = window;
 
 ### Types
 
-Types are exposed at `index.d.ts`.
-They require Node.js `EventEmitter` and `Duplex` stream types, which you can grab from e.g. [`@types/node`](https://npmjs.com/package/@types/node).
+Types ship with the package. You may need Node types for `EventEmitter` and streams (e.g. [`@types/node`](https://npmjs.com/package/@types/node)).
 
-### Do Not Modify the Provider
+### Do not modify the provider
 
-The Provider object should not be mutated by consumers under any circumstances.
-The maintainers of this package will neither fix nor take responsbility for bugs caused by third parties mutating the provider object.
+Do not mutate the provider object; unsupported mutations can break wallet behavior.
 
 ## Contributing
 
 ### Setup
 
-- Install [Node.js](https://nodejs.org) version 16
-  - If you are using [nvm](https://github.com/creationix/nvm#installation) (recommended) running `nvm use` will automatically choose the right node version for you.
-- Install [Yarn v1](https://yarnpkg.com/en/docs/install)
-- Run `yarn setup` to install dependencies and run any requried post-install scripts
-  - **Warning:** Do not use the `yarn` / `yarn install` command directly. Use `yarn setup` instead. The normal install command will skip required post-install scripts, leaving your development environment in an invalid state.
+- Node.js 18+ (see `package.json` `engines`)
+- [Yarn](https://yarnpkg.com/) (this repo uses Yarn 3; see `packageManager` in `package.json`)
+- Install dependencies with `yarn install`
 
-### Testing and Linting
+### Testing and linting
 
-Run `yarn test` to run the tests once. To run tests on file changes, run `yarn test:watch`.
+- `yarn test`
+- `yarn lint`
 
-Run `yarn lint` to run the linter, or run `yarn lint:fix` to run the linter and fix any automatically fixable issues.
+### Release
 
-### Release & Publishing
-
-The project follows the same release process as the other libraries in the MetaMask organization:
-
-1. Create a release branch
-   - For a typical release, this would be based on `main`
-   - To update an older maintained major version, base the release branch on the major version branch (e.g. `1.x`)
-2. Update the changelog
-3. Update version in package.json file (e.g. `yarn version --minor --no-git-tag-version`)
-4. Create a pull request targeting the base branch (e.g. `main` or `1.x`)
-5. Code review and QA
-6. Once approved, the PR is squashed & merged
-7. The commit on the base branch is tagged
-8. The tag can be published as needed
+Use your normal version bump, changelog, and npm publish flow for `@tajirwallet/provider`.
 
 [eip-1193]: https://eips.ethereum.org/EIPS/eip-1193
-# tajirwallet-provider

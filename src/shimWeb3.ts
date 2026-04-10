@@ -1,4 +1,4 @@
-import type { MetaMaskInpageProvider } from './MetaMaskInpageProvider';
+import type { TajirWalletInpageProvider } from './TajirWalletInpageProvider';
 import type { ConsoleLike } from './utils';
 
 /**
@@ -9,7 +9,7 @@ import type { ConsoleLike } from './utils';
  * @param log - The logging API to use.
  */
 export function shimWeb3(
-  provider: MetaMaskInpageProvider,
+  provider: TajirWalletInpageProvider,
   log: ConsoleLike = console,
 ): void {
   let loggedCurrentProvider = false;
@@ -31,7 +31,7 @@ export function shimWeb3(
         if (property === 'currentProvider' && !loggedCurrentProvider) {
           loggedCurrentProvider = true;
           log.warn(
-            'You are accessing the MetaMask window.web3.currentProvider shim. This property is deprecated; use window.ethereum instead. For details, see: https://docs.metamask.io/guide/provider-migration.html#replacing-window-web3',
+            'You are accessing the TajirWallet window.web3.currentProvider shim. This property is deprecated; use window.ethereum instead. For details, see: https://eips.ethereum.org/EIPS/eip-1193',
           );
         } else if (
           property !== 'currentProvider' &&
@@ -40,19 +40,19 @@ export function shimWeb3(
         ) {
           loggedMissingProperty = true;
           log.error(
-            `MetaMask no longer injects web3. For details, see: https://docs.metamask.io/guide/provider-migration.html#replacing-window-web3`,
+            `TajirWallet no longer injects web3. For details, see: https://eips.ethereum.org/EIPS/eip-1193`,
           );
           provider
             .request({ method: 'metamask_logWeb3ShimUsage' })
             .catch((error) => {
-              log.debug('MetaMask: Failed to log web3 shim usage.', error);
+              log.debug('TajirWallet: Failed to log web3 shim usage.', error);
             });
         }
         return Reflect.get(target, property, ...args);
       },
       set: (...args) => {
         log.warn(
-          'You are accessing the MetaMask window.web3 shim. This object is deprecated; use window.ethereum instead. For details, see: https://docs.metamask.io/guide/provider-migration.html#replacing-window-web3',
+          'You are accessing the TajirWallet window.web3 shim. This object is deprecated; use window.ethereum instead. For details, see: https://eips.ethereum.org/EIPS/eip-1193',
         );
         return Reflect.set(...args);
       },
